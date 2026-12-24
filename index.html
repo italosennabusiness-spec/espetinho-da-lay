@@ -195,6 +195,16 @@ header h1{font-size:17px}
 .prod .add .nm{font-size:14px}
 .qbar button{width:44px}
 }
+.duplo .add{min-height:0;cursor:default}
+.duplo .add>span.nm:last-child{display:block;font:800 15px/1.3 var(--corpo,inherit);color:inherit}
+.duplo .add+.op{margin-top:auto}
+.op{display:flex;border-top:1px solid var(--borda)}
+.op .mais{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;padding:6px 10px;text-align:left;font-weight:800;font-size:13px}
+.op .mais small{display:block;color:var(--ouro);font-size:13px}
+.op .mais b{font-size:22px}
+.op .menos{width:44px;font-size:22px;border-right:1px solid #0003}
+.op.on{background:var(--ouro);color:var(--tinta)}
+.op.on .mais small{color:var(--tinta)}
 #net{display:block;font-size:12px;color:var(--mudo)}#net.off_{color:#ff8f7c;font-weight:700}
 #gate{position:fixed;inset:0;z-index:30;background:var(--carvao);overflow:auto;display:flex;padding:24px 20px}#gate[hidden]{display:none}#gate .box{margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}#gate img{width:110px;height:110px;border-radius:50%;margin:0 auto}#gate label{text-align:left}.err{color:#ff8f7c}
 </style>
@@ -299,7 +309,7 @@ comandas(){
 },
 cardapio(){
   return `<div class="row"><button class="btn go grow" data-a="prod">+ Novo produto</button><button class="btn" data-a="cats">Categorias</button></div>
-  ${S.cats.map(c=>{const l=S.products.filter(p=>p.cat===c);return `<h2 class="sec">${esc(c)}</h2>${l.length?`<div class="list">${l.map(p=>`<button class="li ${p.active?'':'off'}" data-a="prod" data-id="${p.id}">${thumb(p)}<span class="grow"><b>${esc(p.name)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:''}${p.active?'':'<small>Esgotado, não aparece na comanda</small>'}</span><b class="num">${brl(p.price)}</b><span aria-hidden="true">✎</span></button>`).join('')}</div>`:'<p style="color:var(--mudo)">Sem produtos nesta categoria.</p>'}`}).join('')}`;
+  ${S.cats.map(c=>{const l=S.products.filter(p=>p.cat===c);return `<h2 class="sec">${esc(c)}</h2>${l.length?`<div class="list">${l.map(p=>`<button class="li ${p.active?'':'off'}" data-a="prod" data-id="${p.id}">${thumb(p)}<span class="grow"><b>${esc(p.name)}</b>${p.desc?`<small>${esc(p.desc)}</small>`:''}${p.active?'':'<small>Esgotado, não aparece na comanda</small>'}</span><b class="num" style="text-align:right">${brl(p.price)}${p.priceB>0?`<small>Baião ${brl(p.priceB)}</small>`:''}</b><span aria-hidden="true">✎</span></button>`).join('')}</div>`:'<p style="color:var(--mudo)">Sem produtos nesta categoria.</p>'}`}).join('')}`;
 },
 faturamento(){
   const [from,to]=range();
@@ -350,10 +360,14 @@ function renderSale(){
   el.hidden=false;
   el.innerHTML=`<header><div class="wrap"><button class="x" data-a="back" aria-label="Voltar">‹</button><h1>${esc(s.name)}</h1><button class="btn" data-a="rename">Nome</button></div></header>
   <div class="body"><div class="wrap"><div class="chips">${['Todos',...S.cats].map(c=>`<button class="chip ${c===cat?'on':''}" data-a="cat" data-id="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}"><button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}</button><button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
+  <div class="prods">${list.map(p=>{const n=q(p.id);if(p.priceB>0)return cardB(p,s,n);return `<div class="prod ${n?'has':''}"><button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}</button><button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
   <div class="foot"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><small>${count(s)} ${count(s)===1?'item':'itens'}</small><div class="total num">${brl(total(s))}</div></div><div class="row"><button class="btn no" data-a="cancel" ${s.items.length?'':'disabled'}>Cancelar venda</button><button class="btn ok grow" data-a="bill" ${s.items.length?'':'disabled'}>Fechar venda</button></div></div></div>`;
   el.querySelector('.body').scrollTop=y;el.querySelector('.chips').scrollLeft=cx;
 }
+function cardB(p,s,n){
+  const op=(v,label,price)=>{const k=s.items.filter(i=>i.pid===p.id&&!!i.b===!!v).reduce((a,i)=>a+i.qty,0),id=p.id+v;
+    return `<div class="op ${k?'on':''}">${k?`<button class="menos" data-a="less" data-id="${id}" aria-label="Tirar ${esc(p.name)} ${label}">−</button>`:''}<button class="mais" data-a="add" data-id="${id}"><span>${label}<small class="num">${brl(price)}</small></span><b>${k||'+'}</b></button></div>`};
+  return `<div class="prod duplo ${n?'has':''}">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}<div class="add"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span></div>${op('','Só espeto',p.price)}${op('|b','Com baião',p.priceB)}</div>`}
 function newSale(name){const s={id:uid(),unit:S.unit,name,at:Date.now(),status:'open',items:[],discount:0,service:false};S.sales.push(s);cur=s.id;cat='Todos';save();render()}
 function leave(){const s=sale(cur);if(s&&!s.items.length)S.sales=S.sales.filter(x=>x!==s);cur=null;save();render()}
 /* folhas */
@@ -411,8 +425,8 @@ open:id=>{cur=id;cat='Todos';render()},
 back:leave,
 rename:()=>prompt_('Renomear comanda','Nome do cliente ou mesa',sale(cur).name,v=>{sale(cur).name=v;changed()}),
 cat:id=>{cat=id;renderSale()},
-add:id=>{const p=S.products.find(p=>p.id===id),s=sale(cur);let i=s.items.find(i=>i.pid===id&&i.price===p.price);i?i.qty++:s.items.push({pid:id,name:p.name,price:p.price,qty:1,...(p.desc?{desc:p.desc}:{})});navigator.vibrate?.(15);save();renderSale()},
-less:id=>{const s=sale(cur),k=s.items.map(i=>i.pid).lastIndexOf(id);if(k<0)return;if(--s.items[k].qty<1)s.items.splice(k,1);save();renderSale()},
+add:key=>{const [id,v]=key.split('|'),p=S.products.find(p=>p.id===id),s=sale(cur),com=v==='b',price=com?p.priceB:p.price,name=com?p.name+' com baião':p.name;let i=s.items.find(i=>i.pid===id&&!!i.b===com&&i.price===price);i?i.qty++:s.items.push({pid:id,name,price,qty:1,...(com?{b:1}:{}),...(p.desc?{desc:p.desc}:{})});navigator.vibrate?.(15);save();renderSale()},
+less:key=>{const [id,v]=key.split('|'),s=sale(cur),k=s.items.map(i=>i.pid+(i.b?'|b':'')).lastIndexOf(v?id+'|b':id);if(k<0)return;if(--s.items[k].qty<1)s.items.splice(k,1);save();renderSale()},
 bill:billSheet,
 imore:k=>{sale(cur).items[k].qty++;changed()},
 iless:k=>{const s=sale(cur);if(--s.items[k].qty<1)s.items.splice(k,1);if(!s.items.length)close();changed()},
@@ -423,11 +437,11 @@ cancel:()=>ask('Cancelar venda?','Ela não entra no faturamento.','Cancelar vend
 fx:()=>{$('#fx').hidden=true},
 view:id=>{const s=sale(id);sheet(s.name,()=>`<div class="bill">${s.items.map(i=>`<div class="li"><span class="grow">${i.qty}x ${esc(i.name)}</span><b class="num">${brl(i.price*i.qty)}</b></div>`).join('')}</div>${s.service?'<p>Inclui 10% de serviço</p>':''}${s.discount?`<p>Desconto de ${brl(s.discount)}</p>`:''}<div class="sum big num"><span>Total</span><span>${brl(total(s))}</span></div><p style="margin-bottom:12px">${esc(s.pay)} · ${esc(unitName(s.unit))} · ${br(bday(s.paidAt))} às ${hhmm(s.paidAt)}</p><button class="btn full" data-a="reopen" data-id="${s.id}">Reabrir para corrigir</button>`)},
 reopen:id=>{const s=sale(id);s.reopened=Date.now();s.status='open';delete s.paidAt;delete s.pay;S.unit=s.unit;tab='comandas';cur=s.id;cat='Todos';close();changed()},
-prod:id=>{const p=S.products.find(p=>p.id===id);let img=foto(p||{});sheet(p?'Editar produto':'Novo produto',()=>`<form id="f" class="stack"><div class="fotobox"><span id="pv">${thumb({name:p?.name||'?',img})}</span><div class="stack"><label class="btn">Escolher foto<input type="file" id="ft" accept="image/*" hidden></label><button type="button" class="btn" id="semfoto">Tirar foto do produto</button></div></div><label>Nome<input class="in" id="n" maxlength="40" value="${esc(p?.name||'')}"></label><label>Descrição curta (opcional)<input class="in" id="d" maxlength="60" value="${esc(p?.desc||'')}" placeholder="Ex.: lata 350 ml ou long neck"></label>${money('pr',p?.price,'Preço')}<label>Categoria<select class="in" id="c">${S.cats.map(c=>`<option ${p?.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${p?`<label>Situação<select class="in" id="a"><option value="1">Disponível</option><option value="" ${p.active?'':'selected'}>Esgotado</option></select></label>`:''}<button class="btn go full">Salvar produto</button></form>${p?`<button class="btn no full" data-a="delProd" data-id="${p.id}" style="margin-top:8px">Excluir produto</button>`:''}`);
+prod:id=>{const p=S.products.find(p=>p.id===id);let img=foto(p||{});sheet(p?'Editar produto':'Novo produto',()=>`<form id="f" class="stack"><div class="fotobox"><span id="pv">${thumb({name:p?.name||'?',img})}</span><div class="stack"><label class="btn">Escolher foto<input type="file" id="ft" accept="image/*" hidden></label><button type="button" class="btn" id="semfoto">Tirar foto do produto</button></div></div><label>Nome<input class="in" id="n" maxlength="40" value="${esc(p?.name||'')}"></label><label>Descrição curta (opcional)<input class="in" id="d" maxlength="60" value="${esc(p?.desc||'')}" placeholder="Ex.: lata 350 ml ou long neck"></label>${money('pr',p?.price,'Preço (só o espetinho)')}${money('pb',p?.priceB,'Preço com baião (zero se não tiver)')}<label>Categoria<select class="in" id="c">${S.cats.map(c=>`<option ${p?.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${p?`<label>Situação<select class="in" id="a"><option value="1">Disponível</option><option value="" ${p.active?'':'selected'}>Esgotado</option></select></label>`:''}<button class="btn go full">Salvar produto</button></form>${p?`<button class="btn no full" data-a="delProd" data-id="${p.id}" style="margin-top:8px">Excluir produto</button>`:''}`);
   const ver=()=>{$('#pv').innerHTML=thumb({name:$('#n').value||'?',img});$('#semfoto').hidden=!img};ver();
   $('#semfoto').textContent='Remover foto';$('#semfoto').onclick=()=>{img='';ver()};
   $('#ft').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await reduzir(f);ver()}catch(x){toast('Não consegui abrir essa foto')}};
-  $('#f').onsubmit=e=>{e.preventDefault();const d={img,desc:$('#d').value.trim(),name:$('#n').value.trim(),price:cents($('#pr').value),cat:$('#c').value,active:p?!!$('#a').value:true};if(!d.name||!d.price)return toast('Preencha o nome e o preço');const x=p&&S.products.find(o=>o.id===p.id);x?Object.assign(x,d):S.products.push({id:uid(),pos:Date.now(),...d});close();changed();toast('Produto salvo')}},
+  $('#f').onsubmit=e=>{e.preventDefault();const d={img,desc:$('#d').value.trim(),name:$('#n').value.trim(),price:cents($('#pr').value),priceB:cents($('#pb').value),cat:$('#c').value,active:p?!!$('#a').value:true};if(!d.name||!d.price)return toast('Preencha o nome e o preço');const x=p&&S.products.find(o=>o.id===p.id);x?Object.assign(x,d):S.products.push({id:uid(),pos:Date.now(),...d});close();changed();toast('Produto salvo')}},
 delProd:id=>ask('Excluir produto?','As vendas já feitas continuam no faturamento.','Excluir produto',()=>{S.products=S.products.filter(p=>p.id!==id);changed()}),
 cats:()=>sheet('Categorias',()=>`<div class="list">${S.cats.map((c,k)=>`<button class="li" data-a="editCat" data-id="${k}"><b class="grow">${esc(c)}</b>✎</button>`).join('')}</div><button class="btn go full" data-a="editCat" style="margin-top:10px">+ Nova categoria</button>`),
 editCat:k=>{const old=S.cats[k];prompt_(old?'Editar categoria':'Nova categoria','Nome',old||'',v=>{if(v!==old&&(S.cats.includes(v)||v==='Todos'))return toast('Essa categoria já existe');if(old){S.cats[k]=v;S.products.forEach(p=>p.cat===old&&(p.cat=v))}else S.cats.push(v);changed()},old?`<button class="btn no full" data-a="delCat" data-id="${k}" style="margin-top:8px">Excluir categoria</button>`:'')},
