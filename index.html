@@ -212,6 +212,8 @@ header img{width:52px;height:52px;border-radius:12px}
 header h1{font-size:18px}
 .unit{width:136px}
 @media(max-width:350px){header h1{font-size:15px}.unit{width:104px}}
+.prod .add>span.mix:last-child{font:800 13px/1.3 inherit;font-size:13px;font-weight:800;color:var(--creme)}
+.prod .add>span.num{color:var(--ouro);font-family:var(--disp);font-weight:400;font-size:20px;margin-top:auto}
 #net{display:block;font-size:12px;color:var(--mudo)}#net.off_{color:#ff8f7c;font-weight:700}
 #gate{position:fixed;inset:0;z-index:30;background:var(--carvao);overflow:auto;display:flex;padding:24px 20px}#gate[hidden]{display:none}#gate .box{margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}#gate img{width:110px;height:110px;border-radius:50%;margin:0 auto}#gate label{text-align:left}.err{color:#ff8f7c}
 </style>
@@ -381,7 +383,7 @@ function renderSale(){
   el.hidden=false;
   el.innerHTML=`<header><div class="wrap"><button class="x" data-a="back" aria-label="Voltar">‹</button><h1>${esc(s.name)}</h1><button class="btn" data-a="rename">Nome</button></div></header>
   <div class="body"><div class="wrap"><div class="chips">${['Todos',...S.cats].map(c=>`<button class="chip ${c===cat?'on':''}" data-a="cat" data-id="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}"><button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}</button><button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
+  <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}"><button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}</button><button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span>${(()=>{const c=s.items.filter(i=>i.pid===p.id&&i.b).reduce((a,i)=>a+i.qty,0);return c?`<span class="mix">${n-c?`${n-c} sem · `:''}${c} com baião</span>`:''})()}</button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
   <div class="foot"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><small>${count(s)} ${count(s)===1?'item':'itens'}</small><div class="total num">${brl(total(s))}</div></div><div class="row"><button class="btn no" data-a="cancel" ${s.items.length?'':'disabled'}>Cancelar venda</button><button class="btn ok grow" data-a="bill" ${s.items.length?'':'disabled'}>Fechar venda</button></div></div></div>`;
   el.querySelector('.body').scrollTop=y;el.querySelector('.chips').scrollLeft=cx;
 }
