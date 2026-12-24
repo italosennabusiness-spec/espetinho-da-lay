@@ -138,12 +138,69 @@ textarea.in{min-height:110px;font-size:13px}
 .note{background:#211b00;border:1px solid #6b5500;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:15px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:center;pointer-events:none}
 #toast span{background:var(--creme);color:var(--tinta);font-weight:800;border-radius:12px;padding:12px 16px}
+/* revisão de UI: escala de 8, 12, 16 e 24 */
+header .wrap{gap:12px;height:68px}
+header img{width:44px;height:44px}
+header h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sale header h1{flex:1;min-width:0}
+header .x,header .btn{flex:none}
+.unit{width:132px;flex:none;min-height:44px;text-overflow:ellipsis}
+main{padding-top:16px}
+.sec{margin:24px 0 12px;font-size:18px}
+.chips{margin:0 -16px;padding:0 16px 12px;scroll-padding:16px}
+.chip{min-height:44px;flex:none}
+.note{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px}
+.note .btn{min-height:44px}
+.painel{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:16px}
+.painel small:first-child{grid-column:1/-1}
+.painel .v{font-size:36px}
+.tickets{grid-template-columns:1fr;gap:8px;margin-top:16px}
+.ticket{-webkit-mask:none;mask:none;background:var(--grelha);color:var(--creme);border:1px solid var(--borda);border-left:5px solid var(--ouro);border-radius:14px;min-height:76px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:12px;row-gap:2px}
+.ticket b{font-size:18px}
+.ticket small{color:var(--mudo);grid-column:1}
+.ticket .tot{grid-column:2;grid-row:1/span 2;align-self:center;margin:0;border:0;padding:0;font-size:22px;color:var(--ouro)}
+.prods{gap:12px}
+.foto,.semfoto{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.semfoto{display:flex;align-items:center;justify-content:center;background:#222;color:#666;font:400 40px var(--disp)}
+.prod .add{min-height:104px;padding:12px}
+.prod .add .nm{font-size:15px;line-height:1.3}
+.prod .add .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.qbar button{width:56px;height:48px}
+.foot{padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.foot small{color:var(--mudo)}
+.sheet{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+.shead{position:sticky;top:0;z-index:2;background:var(--carvao);margin:0 -16px 12px;padding:16px 16px 8px}
+.stack{gap:12px}
+.bill{background:var(--grelha);color:var(--creme);border:1px solid var(--borda);border-radius:14px;padding:0;margin-bottom:12px}
+.bill .li+.li{border-top:1px solid var(--borda)}
+.bill small{color:var(--mudo)}
+.bill .step button{background:var(--borda)}
+.fechar{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));z-index:2;background:var(--carvao);border-top:1px solid var(--borda);margin:12px -16px 0;padding:12px 16px}
+.row .btn{white-space:nowrap;padding:0 14px}
+.hero{background:var(--grelha);border:1px solid var(--borda);border-radius:18px;padding:16px;margin-top:4px}
+/* ajustes finos */
+.note{display:block}
+.unit{width:156px;padding:8px 10px}
+#sale header h1{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:18px}
+.foto,.semfoto{aspect-ratio:2/1}
+.semfoto{font-size:32px}
+.prod .add{min-height:92px;padding:10px 12px;gap:6px}
+.sheet form>.btn.go{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--carvao)}
+@media(max-width:350px){
+header .wrap{gap:8px}
+header img{width:36px;height:36px}
+header h1{font-size:17px}
+.unit{width:112px;font-size:13px}
+.prods{grid-template-columns:1fr 1fr;gap:8px}
+.prod .add .nm{font-size:14px}
+.qbar button{width:44px}
+}
 #net{display:block;font-size:12px;color:var(--mudo)}#net.off_{color:#ff8f7c;font-weight:700}
 #gate{position:fixed;inset:0;z-index:30;background:var(--carvao);overflow:auto;display:flex;padding:24px 20px}#gate[hidden]{display:none}#gate .box{margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}#gate img{width:110px;height:110px;border-radius:50%;margin:0 auto}#gate label{text-align:left}.err{color:#ff8f7c}
 </style>
 </head>
 <body>
-<header><div class="wrap"><img src="logo.png" alt="Espetinho da Lay"><div style="flex:1;min-width:0"><h1 id="title">Comandas</h1><small id="net" role="status"></small></div><select class="unit" id="unit" aria-label="Unidade"></select></div></header>
+<header><div class="wrap"><img src="icon-180.png" alt="Espetinho da Lay"><div style="flex:1;min-width:0"><h1 id="title">Comandas</h1><small id="net" role="status"></small></div><select class="unit" id="unit" aria-label="Unidade"></select></div></header>
 <main class="wrap" id="main"></main>
 <nav><div class="wrap" id="nav"></div></nav>
 <div id="sale" hidden></div>
@@ -191,12 +248,12 @@ async function sync(){
 }
 function setNet(v){net=v;const n=Object.keys(M.out).length,el=document.querySelector('#net');if(el){el.textContent=v==='off'?`Sem internet${n?' · '+n+' a enviar':''}`:n?'Enviando…':'Sincronizado';el.className=v==='off'?'off_':''}}
 async function gate(){
-  const el=document.querySelector('#gate');el.hidden=false;el.innerHTML='<div class="box"><img src="logo.png" alt=""><p>Abrindo…</p></div>';
+  const el=document.querySelector('#gate');el.hidden=false;el.innerHTML='<div class="box"><img src="icon-180.png" alt=""><p>Abrindo…</p></div>';
   try{const res=await rpc('lay_sync',{code:'-',ops:[],since:0});
     const unit=S.unit;S=seed();M={code:'-',since:res.rev,shadow:{},out:{}};
     if(res.rows.length){S.units=[];S.products=[];S.sales=[];res.rows.forEach(applyRow)}
     S.unit=S.units.some(u=>u.id===unit)?unit:S.units[0].id;el.hidden=true;el.innerHTML='';save();persist();render()
-  }catch(e){el.innerHTML='<div class="box"><img src="logo.png" alt=""><h2>Sem conexão</h2><p>Na primeira vez é preciso internet.</p><button class="btn go full" data-a="retry">Tentar de novo</button></div>'}
+  }catch(e){el.innerHTML='<div class="box"><img src="icon-180.png" alt=""><h2>Sem conexão</h2><p>Na primeira vez é preciso internet.</p><button class="btn go full" data-a="retry">Tentar de novo</button></div>'}
 }
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -273,9 +330,9 @@ ajustes(){
   <h2 class="sec">Virada do dia</h2><label>Vendas antes deste horário contam no dia anterior<select class="in" id="cutoff">${[0,1,2,3,4,5,6,7,8].map(h=>`<option value="${h}" ${h===S.cutoff?'selected':''}>${h===0?'Meia-noite':h+'h da manhã'}</option>`).join('')}</select></label>
   <h2 class="sec">Backup</h2><p style="color:var(--mudo);margin-bottom:10px">O banco guarda uma cópia por dia, dos últimos 7 dias com movimento. Baixe também um arquivo de vez em quando.</p>
   <button class="btn full" data-a="autos">Ver cópias automáticas</button>
-  <div class="row" style="margin-top:8px"><button class="btn go grow" data-a="baixar">Baixar arquivo</button><label class="btn grow" style="color:var(--creme);font-size:16px">Restaurar arquivo<input type="file" id="arq" accept=".json,application/json" hidden></label></div>`;
+  <div class="row" style="margin-top:8px"><button class="btn go grow" data-a="baixar">Baixar arquivo</button><label class="btn grow" style="color:var(--creme);font-size:16px">Restaurar<input type="file" id="arq" accept=".json,application/json" hidden></label></div>`;
 }};
-function saleRow(s){return `<button class="li" data-a="view" data-id="${s.id}"><span class="grow"><b>${esc(s.name)}</b><small>${br(bday(s.paidAt))} ${hhmm(s.paidAt)} · ${esc(s.pay)} · ${esc(unitName(s.unit))}</small></span><b class="num">${brl(total(s))}</b></button>`}
+function saleRow(s){return `<button class="li" data-a="view" data-id="${s.id}"><span class="grow"><b>${esc(s.name)}</b><small>${br(bday(s.paidAt))} ${hhmm(s.paidAt)} · ${esc(s.pay)}${tab==='faturamento'&&rep.unit==='all'?' · '+esc(unitName(s.unit)):''}</small></span><b class="num">${brl(total(s))}</b></button>`}
 function range(){
   const t=bday(Date.now());
   if(rep.mode==='hoje')return[t,t];
@@ -293,7 +350,7 @@ function renderSale(){
   el.hidden=false;
   el.innerHTML=`<header><div class="wrap"><button class="x" data-a="back" aria-label="Voltar">‹</button><h1>${esc(s.name)}</h1><button class="btn" data-a="rename">Nome</button></div></header>
   <div class="body"><div class="wrap"><div class="chips">${['Todos',...S.cats].map(c=>`<button class="chip ${c===cat?'on':''}" data-a="cat" data-id="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}">${foto(p)?`<button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true"><img class="foto" src="${foto(p)}" alt=""></button>`:''}<button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
+  <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}"><button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true">${foto(p)?`<img class="foto" src="${foto(p)}" alt="">`:`<span class="semfoto">${esc(p.name[0].toUpperCase())}</span>`}</button><button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
   <div class="foot"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><small>${count(s)} ${count(s)===1?'item':'itens'}</small><div class="total num">${brl(total(s))}</div></div><div class="row"><button class="btn no" data-a="cancel" ${s.items.length?'':'disabled'}>Cancelar venda</button><button class="btn ok grow" data-a="bill" ${s.items.length?'':'disabled'}>Fechar venda</button></div></div></div>`;
   el.querySelector('.body').scrollTop=y;el.querySelector('.chips').scrollLeft=cx;
 }
@@ -315,8 +372,8 @@ function billSheet(){
   ${split>1?`<div class="sum num"><span>Por pessoa (aprox.)</span><b>${brl(Math.ceil(t/split))}</b></div>`:''}
   <h3 style="margin:14px 0 8px">Como o cliente pagou?</h3><div class="pays">${['Pix','Dinheiro','Débito','Crédito'].map(p=>`<button class="btn ${pay===p?'on':''}" data-a="pay" data-id="${p}">${p}</button>`).join('')}</div>
   ${pay==='Dinheiro'?`<div style="margin-top:10px">${money('got',got,'Valor entregue (para o troco)')}</div><div class="sum big num"><span>Troco</span><span id="change">${brl(Math.max(0,got-t))}</span></div>`:''}
-  <button class="btn ok full" data-a="receive" style="margin-top:14px" ${pay?'':'disabled'}>${pay?'Fechar venda · '+brl(t):'Escolha o pagamento'}</button>
-  <div class="row" style="margin-top:8px"><a class="btn grow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(receipt(s))}">Enviar no WhatsApp</a><button class="btn no" data-a="cancel">Cancelar venda</button></div>`});
+    <div class="row" style="margin-top:8px"><a class="btn grow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(receipt(s))}">WhatsApp</a><button class="btn no" data-a="cancel">Cancelar venda</button></div>
+  <div class="fechar"><button class="btn ok full" data-a="receive" ${pay?'':'disabled'}>${pay?'Fechar venda · '+brl(t):'Escolha o pagamento · '+brl(t)}</button></div>`});
   ACT.pay=id=>{pay=id;sheetFn()};
   ACT.split=id=>{split=Math.max(1,split+ +id);sheetFn()};
   $('#sheets').oninput=e=>{if(e.target.id==='got'){got=cents(e.target.value);$('#change').textContent=brl(Math.max(0,got-total(sale(cur))))}};
