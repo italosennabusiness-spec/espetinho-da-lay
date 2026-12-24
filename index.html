@@ -71,6 +71,22 @@ nav button.on{color:var(--ouro)}
 .fotobox{display:flex;align-items:center;gap:12px}
 .fotobox .mini{width:88px;height:88px}
 .fotobox .btn{cursor:pointer;color:var(--creme);font-size:16px}
+/* venda fechada */
+#fx{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000000ee;overflow:hidden;animation:some .25s ease-out}
+#fx[hidden]{display:none}
+#fx .ic{width:112px;height:112px;margin:0 auto 14px;border-radius:50%;background:var(--pago);color:#000;font:400 70px/112px var(--disp);animation:pula .5s cubic-bezier(.2,1.7,.4,1)}
+#fx.no .ic{background:#ff3d1f}
+#fx h2{font-size:30px}
+#fx .v{font:400 clamp(48px,16vw,76px)/1.1 var(--disp);color:var(--ouro);animation:pula .6s .1s cubic-bezier(.2,1.7,.4,1) backwards}
+#fx .dia{margin-top:22px;color:var(--mudo);font-weight:700}
+#fx .dia b{display:block;font:400 34px var(--disp);color:var(--creme)}
+#fx i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:cai 1.8s ease-in forwards}
+@keyframes some{from{opacity:0}}
+@keyframes pula{from{transform:scale(.2);opacity:0}}
+@keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
+.painel{background:var(--grelha);border:1px solid var(--borda);border-radius:18px;padding:14px 16px;margin-bottom:12px;width:100%;text-align:left;display:block}
+.painel small{color:var(--mudo);font-weight:700}
+.painel .v{display:block;font:400 40px/1.15 var(--disp);color:var(--ouro)}
 /* comanda aberta */
 #sale[hidden]{display:none!important}
 #sale{position:fixed;inset:0;z-index:10;background:var(--carvao);display:flex;flex-direction:column}
@@ -132,6 +148,7 @@ textarea.in{min-height:110px;font-size:13px}
 <nav><div class="wrap" id="nav"></div></nav>
 <div id="sale" hidden></div>
 <div id="sheets"></div>
+<div id="fx" hidden></div>
 <div id="gate" hidden></div>
 <div id="toast" role="status"></div>
 <script>
@@ -216,10 +233,11 @@ comandas(){
   const open=S.sales.filter(s=>s.status==='open'&&s.unit===S.unit).sort((a,b)=>a.at-b.at);
   const today=S.sales.filter(s=>s.status==='paid'&&s.unit===S.unit&&bday(s.paidAt)===bday(Date.now()));
   return `${S.example?`<div class="note">Os preços do cardápio são <b>exemplos</b>. Ajuste antes de usar. <div class="row" style="margin-top:8px"><button class="btn grow" data-a="tab" data-id="cardapio">Ajustar preços</button><button class="btn" data-a="okPrices">Já ajustei</button></div></div>`:''}
+  <button class="painel" data-a="tab" data-id="faturamento"><small>Faturamento de hoje</small><span class="v num">${brl(today.reduce((a,s)=>a+total(s),0))}</span><small>${today.length} ${today.length===1?'venda':'vendas'}</small></button>
   <div class="row"><button class="btn go grow" data-a="new">+ Nova comanda</button><button class="btn" data-a="quick">Venda rápida</button></div>
   ${open.length?`<div class="tickets">${open.map(s=>`<button class="ticket" data-a="open" data-id="${s.id}"><b>${esc(s.name)}</b><small>${count(s)} ${count(s)===1?'item':'itens'} · desde ${hhmm(s.at)}</small><span class="tot num">${brl(total(s))}</span></button>`).join('')}</div>`
   :`<div class="empty"><h2>Nenhuma comanda aberta</h2><p>Toque em “Nova comanda” para um cliente ou em “Venda rápida” para só somar e receber.</p></div>`}
-  <h2 class="sec">Recebido hoje: <span class="num">${brl(today.reduce((a,s)=>a+total(s),0))}</span></h2>
+  ${today.length?'<h2 class="sec">Últimas vendas</h2>':''}
   ${today.length?`<div class="list">${today.sort((a,b)=>b.paidAt-a.paidAt).slice(0,8).map(saleRow).join('')}</div>`:''}`;
 },
 cardapio(){
@@ -240,7 +258,7 @@ faturamento(){
   return `<div class="chips">${[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['custom','Período']].map(([k,t])=>chip('mode',k,rep.mode===k,t)).join('')}</div>
   <div class="chips">${chip('runit','all',rep.unit==='all','Todas as unidades')}${S.units.map(u=>chip('runit',u.id,rep.unit===u.id,esc(u.name))).join('')}</div>
   ${rep.mode==='custom'?`<div class="row"><label class="grow">De<input type="date" class="in" data-range="from" value="${from}"></label><label class="grow">Até<input type="date" class="in" data-range="to" value="${to}"></label></div>`:''}
-  <div class="hero"><p>${from===to?br(from):br(from)+' a '+br(to)}</p><div class="v num">${brl(sum(l))}</div><p>${l.length} ${l.length===1?'venda':'vendas'} · média de ${brl(l.length?Math.round(sum(l)/l.length):0)}</p></div>
+  <div class="hero"><p>${from===to?br(from):br(from)+' a '+br(to)}</p><div class="v num">${brl(sum(l))}</div><p>${l.length} ${l.length===1?'venda':'vendas'} · média de ${brl(l.length?Math.round(sum(l)/l.length):0)}</p>${(()=>{const c=S.sales.filter(s=>s.status==='canceled'&&(rep.unit==='all'||s.unit===rep.unit)&&bday(s.canceledAt)>=from&&bday(s.canceledAt)<=to);return c.length?`<p>${c.length} ${c.length===1?'cancelada':'canceladas'}: ${brl(sum(c))}</p>`:''})()}</div>
   ${days.length>1&&days.length<=92?`<h2 class="sec">Por dia</h2><div class="bars">${days.map((d,i)=>`<button data-a="day" data-id="${d}" class="${rep.day===d?'sel':''}" aria-label="${br(d)}: ${brl(per[i])}"><i style="height:${per[i]/max*100}%"></i></button>`).join('')}</div><div class="axis"><span>${br(from)}</span><span>${rep.day?br(rep.day)+': '+brl(per[days.indexOf(rep.day)]||0):'toque numa barra'}</span><span>${br(to)}</span></div>`:''}
   ${l.length?`${rep.unit==='all'?`<h2 class="sec">Por unidade</h2>${meters(group(l,s=>unitName(s.unit),total),sum(l))}`:''}
   <h2 class="sec">Forma de pagamento</h2>${meters(group(l,s=>s.pay,total),sum(l))}
@@ -276,7 +294,7 @@ function renderSale(){
   el.innerHTML=`<header><div class="wrap"><button class="x" data-a="back" aria-label="Voltar">‹</button><h1>${esc(s.name)}</h1><button class="btn" data-a="rename">Nome</button></div></header>
   <div class="body"><div class="wrap"><div class="chips">${['Todos',...S.cats].map(c=>`<button class="chip ${c===cat?'on':''}" data-a="cat" data-id="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="prods">${list.map(p=>{const n=q(p.id);return `<div class="prod ${n?'has':''}">${foto(p)?`<button data-a="add" data-id="${p.id}" tabindex="-1" aria-hidden="true"><img class="foto" src="${foto(p)}" alt=""></button>`:''}<button class="add" data-a="add" data-id="${p.id}"><span class="nm">${esc(p.name)}${p.desc?`<span class="desc">${esc(p.desc)}</span>`:''}</span><span class="num">${brl(p.price)}</span></button>${n?`<div class="qbar"><button data-a="less" data-id="${p.id}" aria-label="Tirar um ${esc(p.name)}">−</button><b>${n}</b><button data-a="add" data-id="${p.id}" aria-label="Mais um ${esc(p.name)}">+</button></div>`:''}</div>`}).join('')}</div></div></div>
-  <div class="foot"><div class="wrap row"><div class="grow"><small>${count(s)} ${count(s)===1?'item':'itens'}</small><div class="total num">${brl(total(s))}</div></div><button class="btn go" data-a="bill" ${s.items.length?'':'disabled'}>Ver conta</button></div></div>`;
+  <div class="foot"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:8px"><small>${count(s)} ${count(s)===1?'item':'itens'}</small><div class="total num">${brl(total(s))}</div></div><div class="row"><button class="btn no" data-a="cancel" ${s.items.length?'':'disabled'}>Cancelar venda</button><button class="btn ok grow" data-a="bill" ${s.items.length?'':'disabled'}>Fechar venda</button></div></div></div>`;
   el.querySelector('.body').scrollTop=y;el.querySelector('.chips').scrollLeft=cx;
 }
 function newSale(name){const s={id:uid(),unit:S.unit,name,at:Date.now(),status:'open',items:[],discount:0,service:false};S.sales.push(s);cur=s.id;cat='Todos';save();render()}
@@ -297,8 +315,8 @@ function billSheet(){
   ${split>1?`<div class="sum num"><span>Por pessoa (aprox.)</span><b>${brl(Math.ceil(t/split))}</b></div>`:''}
   <h3 style="margin:14px 0 8px">Como o cliente pagou?</h3><div class="pays">${['Pix','Dinheiro','Débito','Crédito'].map(p=>`<button class="btn ${pay===p?'on':''}" data-a="pay" data-id="${p}">${p}</button>`).join('')}</div>
   ${pay==='Dinheiro'?`<div style="margin-top:10px">${money('got',got,'Valor entregue (para o troco)')}</div><div class="sum big num"><span>Troco</span><span id="change">${brl(Math.max(0,got-t))}</span></div>`:''}
-  <button class="btn ok full" data-a="receive" style="margin-top:14px" ${pay?'':'disabled'}>${pay?'Receber '+brl(t):'Escolha o pagamento'}</button>
-  <div class="row" style="margin-top:8px"><a class="btn grow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(receipt(s))}">Enviar no WhatsApp</a><button class="btn no" data-a="cancel">Cancelar comanda</button></div>`});
+  <button class="btn ok full" data-a="receive" style="margin-top:14px" ${pay?'':'disabled'}>${pay?'Fechar venda · '+brl(t):'Escolha o pagamento'}</button>
+  <div class="row" style="margin-top:8px"><a class="btn grow" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(receipt(s))}">Enviar no WhatsApp</a><button class="btn no" data-a="cancel">Cancelar venda</button></div>`});
   ACT.pay=id=>{pay=id;sheetFn()};
   ACT.split=id=>{split=Math.max(1,split+ +id);sheetFn()};
   $('#sheets').oninput=e=>{if(e.target.id==='got'){got=cents(e.target.value);$('#change').textContent=brl(Math.max(0,got-total(sale(cur))))}};
@@ -313,6 +331,17 @@ const thumb=p=>foto(p)?`<img class="mini" src="${foto(p)}" alt="">`:`<span class
 async function reduzir(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();
   const W=360,H=270,k=Math.max(W/im.naturalWidth,H/im.naturalHeight),c=document.createElement('canvas');c.width=W;c.height=H;
   c.getContext('2d').drawImage(im,(W-im.naturalWidth*k)/2,(H-im.naturalHeight*k)/2,im.naturalWidth*k,im.naturalHeight*k);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
+let audio,fxT;
+function som(notas){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();notas.forEach(([f,t])=>{const o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.25,a);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g);g.connect(audio.destination);o.start(a);o.stop(a+.36)})}catch(e){}}
+// com forma de pagamento é venda; sem, é cancelamento
+function festa(valor,forma,unidade){const el=$('#fx');el.className=forma?'':'no';el.dataset.a='fx';
+  const hoje=S.sales.filter(s=>s.status==='paid'&&s.unit===unidade&&bday(s.paidAt)===bday(Date.now())).reduce((a,s)=>a+total(s),0);
+  el.innerHTML=forma?`${Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;background:${['#ffc400','#ff3d1f','#22c55e','#fff'][Math.random()*4|0]};animation-delay:${Math.random()*.5}s"></i>`).join('')}<div><div class="ic">✓</div><h2>Venda fechada!</h2><div class="v num">+ ${brl(valor)}</div><p>${esc(forma)}</p><p class="dia">Faturamento de hoje<b class="num" id="sobe">${brl(hoje-valor)}</b></p></div>`
+   :`<div><div class="ic">×</div><h2>Venda cancelada</h2><p>${brl(valor)} fora do faturamento</p></div>`;
+  el.hidden=false;clearTimeout(fxT);fxT=setTimeout(()=>el.hidden=true,forma?3200:1600);
+  if(!forma)return som([[300,0],[200,.15]]);
+  som([[880,0],[1175,.09],[1760,.18]]);navigator.vibrate?.([40,50,80]);
+  const t0=performance.now()+500,passo=n=>{const p=Math.min(1,Math.max(0,(n-t0)/900)),x=$('#sobe');if(!x)return;x.textContent=brl(Math.round(hoje-valor+valor*(1-(1-p)**3)));if(p<1)requestAnimationFrame(passo)};requestAnimationFrame(passo)}
 async function restaurar(dia,itens){try{const n=await rpc('lay_restore',{dia,itens});await sync();toast(n?`${n} registros recuperados`:'Não havia nada a recuperar')}catch(e){toast('Não deu para restaurar. Verifique a internet')}}
 function changed(){save();render();sheetFn&&sheetFn()}
 
@@ -332,8 +361,9 @@ imore:k=>{sale(cur).items[k].qty++;changed()},
 iless:k=>{const s=sale(cur);if(--s.items[k].qty<1)s.items.splice(k,1);if(!s.items.length)close();changed()},
 service:()=>{const s=sale(cur);s.service=!s.service;changed()},
 disc:()=>{const s=sale(cur);sheet('Desconto',()=>`<form id="f" class="stack">${money('v',s.discount,'Valor do desconto')}<button class="btn go full">Aplicar</button></form>`);$('#f').onsubmit=e=>{e.preventDefault();const x=sale(cur);if(!x)return close();x.discount=Math.min(cents($('#v').value),sub(x));save();render();billSheet()}},
-receive:()=>{const s=sale(cur);if(!pay||!s||s.status!=='open')return;Object.assign(s,{status:'paid',pay,paidAt:Date.now()});const t=total(s);cur=null;close();changed();toast(`Recebido ${brl(t)} no ${pay}`)},
-cancel:()=>ask('Cancelar comanda?','Os itens serão apagados e nada entra no faturamento.','Cancelar comanda',()=>{S.sales=S.sales.filter(x=>x.id!==cur);cur=null;changed()}),
+receive:()=>{const s=sale(cur);if(!pay||!s||s.status!=='open')return;Object.assign(s,{status:'paid',pay,paidAt:Date.now()});const t=total(s);cur=null;close();changed();festa(t,pay,s.unit)},
+cancel:()=>ask('Cancelar venda?','Ela não entra no faturamento.','Cancelar venda',()=>{const s=sale(cur);if(!s||s.status!=='open')return;const t=total(s);Object.assign(s,{status:'canceled',canceledAt:Date.now()});cur=null;changed();festa(t)}),
+fx:()=>{$('#fx').hidden=true},
 view:id=>{const s=sale(id);sheet(s.name,()=>`<div class="bill">${s.items.map(i=>`<div class="li"><span class="grow">${i.qty}x ${esc(i.name)}</span><b class="num">${brl(i.price*i.qty)}</b></div>`).join('')}</div>${s.service?'<p>Inclui 10% de serviço</p>':''}${s.discount?`<p>Desconto de ${brl(s.discount)}</p>`:''}<div class="sum big num"><span>Total</span><span>${brl(total(s))}</span></div><p style="margin-bottom:12px">${esc(s.pay)} · ${esc(unitName(s.unit))} · ${br(bday(s.paidAt))} às ${hhmm(s.paidAt)}</p><button class="btn full" data-a="reopen" data-id="${s.id}">Reabrir para corrigir</button>`)},
 reopen:id=>{const s=sale(id);s.reopened=Date.now();s.status='open';delete s.paidAt;delete s.pay;S.unit=s.unit;tab='comandas';cur=s.id;cat='Todos';close();changed()},
 prod:id=>{const p=S.products.find(p=>p.id===id);let img=foto(p||{});sheet(p?'Editar produto':'Novo produto',()=>`<form id="f" class="stack"><div class="fotobox"><span id="pv">${thumb({name:p?.name||'?',img})}</span><div class="stack"><label class="btn">Escolher foto<input type="file" id="ft" accept="image/*" hidden></label><button type="button" class="btn" id="semfoto">Tirar foto do produto</button></div></div><label>Nome<input class="in" id="n" maxlength="40" value="${esc(p?.name||'')}"></label><label>Descrição curta (opcional)<input class="in" id="d" maxlength="60" value="${esc(p?.desc||'')}" placeholder="Ex.: lata 350 ml ou long neck"></label>${money('pr',p?.price,'Preço')}<label>Categoria<select class="in" id="c">${S.cats.map(c=>`<option ${p?.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>${p?`<label>Situação<select class="in" id="a"><option value="1">Disponível</option><option value="" ${p.active?'':'selected'}>Esgotado</option></select></label>`:''}<button class="btn go full">Salvar produto</button></form>${p?`<button class="btn no full" data-a="delProd" data-id="${p.id}" style="margin-top:8px">Excluir produto</button>`:''}`);
