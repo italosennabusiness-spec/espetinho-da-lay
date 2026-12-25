@@ -163,6 +163,23 @@ header #net{color:#0a0a0a}
 .cores span{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
 .cores input:checked+span{display:flex}
 .cores label:has(input:checked){box-shadow:0 0 0 2px #101010,0 0 0 4px #fff}
+.cal{margin-bottom:8px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--borda)}
+.calh{display:flex;align-items:center;justify-content:space-between;text-align:center;margin-bottom:8px}
+.calh b{display:block;font-size:15px;text-transform:capitalize}.calh small{display:block;font-size:12px;color:var(--mudo)}
+.calh .x{background:#242424}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sem{margin-bottom:4px;text-align:center;font-size:11px;font-weight:700;color:var(--mudo)}
+.calg>button{position:relative;min-width:0;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:#1f1f1f;line-height:1.15}
+.calg>button b{font-size:13px;font-weight:700}
+.calg>button small{font-size:10px;font-weight:700;min-height:12px;color:var(--ouro)}
+.calg>button.tem{background:color-mix(in srgb,#ffc400 var(--f),#1f1f1f)}
+.calg>button.tem small{color:#fff}
+.calg>button.forte,.calg>button.forte small{color:#0a0a0a}
+.calg>button.hj{box-shadow:inset 0 0 0 2px var(--mudo)}
+.calg>button.sel{box-shadow:0 0 0 2px #fff}
+.calg>button:disabled{opacity:.25;cursor:default}
+.calg em{position:absolute;top:1px;right:4px;font-style:normal;font-size:10px}
+.dica{margin-top:8px;text-align:center;font-size:11px;color:var(--mudo)}
 #net{display:block;font-size:12px;color:var(--mudo)}#net.off_{color:#ff8f7c;font-weight:700}
 #gate{position:fixed;inset:0;z-index:30;background:var(--carvao);overflow:auto;display:flex;padding:24px 20px}#gate[hidden]{display:none}#gate .box{margin:auto;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center}#gate img{width:110px;height:110px;border-radius:50%;margin:0 auto}#gate label{text-align:left}.err{color:#ff8f7c}
 </style>
@@ -329,8 +346,8 @@ faturamento(){
   ${sec('relogio','Melhores horários')}${meters(horas,horas[0]?horas[0][1]:0)}
   ${n>1?sec('alta','Melhores dias')+meters(semana,semana[0]?semana[0][1]:0):''}`;
   const vendas=`<div class="list">${shown.slice(0,60).map(saleRow).join('')}</div><button class="btn full" data-a="csv" style="margin-top:12px">${I('copiar')}Copiar planilha</button>`;
-  return `${seg('mode',[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['custom','Período']],rep.mode)}
-  ${rep.mode==='custom'?`<div class="row" style="margin-bottom:12px"><label class="grow">De<input type="date" class="in" data-range="from" value="${from}"></label><label class="grow">Até<input type="date" class="in" data-range="to" value="${to}"></label></div>`:''}
+  return `${seg('mode',[['hoje','Hoje'],['semana','Semana'],['mes','Mês'],['custom','Calendário']],rep.mode)}
+  ${rep.mode==='custom'?calendario(from,to):''}
   <div class="hero"><p>${from===to?br(from):br(from)+' a '+br(to)}, ${l.length} ${l.length===1?'venda':'vendas'}</p><div class="v num">${brl(sum(l))}</div>${S.units.length>1?`<select class="unit" id="runit" aria-label="Unidade do relatório"><option value="all">Todas as unidades</option>${S.units.map(u=>`<option value="${u.id}" ${rep.unit===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>`:''}</div>
   <div style="margin-top:14px">${seg('raba',[['resumo','Resumo'],['produtos','Produtos'],['vendas','Vendas']],aba)}</div>
   ${l.length?{resumo,produtos,vendas}[aba]:`<div class="empty">${I('faturamento')}<h2>Sem vendas no período</h2></div>`}`;
@@ -350,6 +367,20 @@ function range(){
   if(rep.mode==='semana')return[addDays(t,-((dt(t).getDay()+6)%7)),t];
   if(rep.mode==='mes')return[t.slice(0,8)+'01',t];
   const a=rep.from||addDays(t,-6),b=rep.to||t;return a<=b?[a,b]:[b,a];
+}
+// calendário: quanto mais forte a cor, mais vendeu no dia
+function calendario(from,to){
+  const hoje=bday(Date.now()),mes=rep.month||to.slice(0,7),d1=dt(mes+'-01'),n=new Date(d1.getFullYear(),d1.getMonth()+1,0).getDate(),v={},q={};
+  S.sales.forEach(s=>{if(s.status!=='paid'||(rep.unit!=='all'&&s.unit!==rep.unit))return;const d=bday(s.paidAt);if(d.slice(0,7)===mes){v[d]=(v[d]||0)+total(s);q[d]=(q[d]||0)+1}});
+  const vals=Object.values(v),max=Math.max(1,...vals),soma=vals.reduce((a,x)=>a+x,0),melhor=Object.keys(v).find(d=>v[d]===max);
+  const curto=c=>c>=1e5?(c/1e5).toFixed(1).replace('.',',')+'k':String(Math.round(c/100));
+  const nome=d1.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(' de ',' ');
+  let cel='<i></i>'.repeat(d1.getDay());
+  for(let k=1;k<=n;k++){const d=mes+'-'+String(k).padStart(2,'0'),x=v[d]||0,dentro=d>=from&&d<=to;
+    cel+=`<button data-a="cal" data-id="${d}" class="${x?'tem':''} ${x/max>.55?'forte':''} ${d===hoje?'hj':''} ${dentro?'sel':''}" ${d>hoje?'disabled':''} ${x?`style="--f:${Math.round(18+x/max*82)}%"`:''} aria-pressed="${dentro}" aria-label="${br(d)}: ${brl(x)}">${d===melhor?'<em>★</em>':''}<b>${k}</b><small>${x?curto(x):''}</small></button>`}
+  return `<div class="cal"><div class="calh"><button class="x" data-a="calmes" data-id="-1" aria-label="Mês anterior">${I('voltar')}</button><span><b>${nome}</b><small class="num">${brl(soma)} em ${vals.length} ${vals.length===1?'dia':'dias'}</small></span><button class="x" data-a="calmes" data-id="1" aria-label="Próximo mês" ${mes>=hoje.slice(0,7)?'disabled':''}>${I('seta')}</button></div>
+  <div class="calg sem">${['D','S','T','Q','Q','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">${cel}</div>
+  <p class="dica">${rep.anchor?'Toque em outro dia para somar o período':'★ melhor dia. Toque em um dia ou em dois para um período'}</p></div>`;
 }
 /* comanda */
 function renderSale(){
@@ -469,7 +500,9 @@ editUnit:id=>{const u=S.units.find(u=>u.id===id);let cor=u?unitCor(u.id):CORES[S
   sheet(u?'Editar unidade':'Nova unidade',()=>`<form id="f" class="stack"><label>Nome ou bairro<input class="in" id="v" maxlength="40" value="${esc(u?.name||'')}" autocomplete="off"></label><div class="cores" role="radiogroup" aria-label="Cor da unidade">${CORES.map(([c,n])=>`<label style="background:${c}"><input type="radio" name="cor" value="${c}" aria-label="${n}" ${c===cor?'checked':''}><span>${I('check')}</span></label>`).join('')}</div><button class="btn go full">Salvar</button></form>${u&&S.units.length>1?`<button class="link" data-a="delUnit" data-id="${u.id}">Excluir unidade</button>`:''}`);
   $('#f').onsubmit=e=>{e.preventDefault();const v=$('#v').value.trim();if(!v)return;cor=$('#f input[name=cor]:checked')?.value||cor;close();const x=u&&S.units.find(o=>o.id===u.id);x?x.name=v:S.units.push({id:uid(),pos:Date.now(),name:v});const y=u?S.units.find(o=>o.id===u.id):S.units[S.units.length-1];if(y)y.cor=cor;changed()}},
 delUnit:id=>{if(S.sales.some(s=>s.unit===id))return toast('Essa unidade tem vendas. Renomeie em vez de excluir');S.units=S.units.filter(u=>u.id!==id);close();changed()},
-mode:id=>{rep.mode=id;rep.day=null;render()},
+mode:id=>{rep.mode=id;rep.day=null;if(id==='custom'){rep.from=rep.to=bday(Date.now());rep.month=rep.anchor=null}render()},
+cal:d=>{if(rep.anchor&&rep.anchor!==d){[rep.from,rep.to]=[rep.anchor,d].sort();rep.anchor=null}else{rep.anchor=rep.anchor?null:d;rep.from=rep.to=d}rep.day=null;render()},
+calmes:k=>{const d=dt((rep.month||range()[1].slice(0,7))+'-01');d.setMonth(d.getMonth()+ +k);rep.month=iso(d).slice(0,7);render()},
 runit:id=>{rep.unit=id;rep.day=null;render()},
 day:id=>{rep.day=rep.day===id?null:id;render()},
 csv:()=>{const [a,b]=range(),q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
@@ -496,7 +529,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='baiao'||t.id==='vb'){S.baiao=cents(t.value);if(t.id==='baiao'){changed();toast('Valor do baião salvo')}else save()}
   if(t.id==='runit'){rep.unit=t.value;rep.day=null;render()}
   if(t.id==='cutoff'){S.cutoff=+t.value;changed();toast('Virada do dia salva')}
-  if(t.dataset.range&&t.value){rep[t.dataset.range]=t.value;rep.day=null;render()}
+  
 });
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>document.hidden||sync());setInterval(()=>document.hidden||sync(),5000);
 (async()=>{try{db=await idb();const d=await dbGet();if(d){S=d.S;M=d.M}}catch(e){db=null}
